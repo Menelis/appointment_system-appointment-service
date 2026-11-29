@@ -1,182 +1,200 @@
-# Appointment Service
-- This service is responsible for appointments:
-  - Customers
+# Appointment Service (`appointment-service`)
+
+A Spring Boot microservice responsible for managing appointments within the Appointment System ecosystem. Built with Java 25 and Spring Boot 4.1.2, this service exposes both RESTful HTTP APIs and gRPC endpoints, publishes/consumes events via Apache Kafka, persists data in PostgreSQL using Spring Data JDBC and Flyway, and integrates with Spring Cloud Config and HashiCorp Vault for centralized configuration and secrets management.
+
+---
+
+## Table of Contents
+
+- [Core Capabilities](#core-capabilities)
+- [Architecture & Tech Stack](#architecture--tech-stack)
+- [Prerequisites](#prerequisites)
+- [Pre-loaded Data for Testing](#pre-loaded-data-for-testing)
+- [Environment Variables](#environment-variables)
+- [Running the Application](#running-the-application)
+- [Code Quality & Formatting](#code-quality--formatting)
+- [API Documentation & Health Checks](#api-documentation--health-checks)
+- [Testing](#testing)
+
+---
+
+## Core Capabilities
+
+- **Appointment Management:**
+  - **Customers:**
     - Book or cancel their appointments
-  - Administrator/Teller
+  - **Administrator / Teller:**
     - Manage appointments
     - Confirm appointments
-    - Cancel appointment with reason
-- The appointment service act as the client([gRPC](https://grpc.io/) protocol) in receiving data from the following services:
-  - Auth Service - To request user details for sending notifications about the appointments.
-  - Branch Service - To add branch details to email notification about booking.
-- For testing scheduling an appointment the following Province and cities are loaded the admin just need to create one branch for testing:
+    - Cancel appointments with a reason
+- **Inter-Service Communication ([gRPC](https://grpc.io/) Client):**
+  - Acts as a gRPC client to retrieve data from downstream services:
+    - **Auth Service:** Requests user details required for sending appointment notifications.
+    - **Branch Service:** Retrieves branch details to include in booking confirmation email notifications.
+
+---
+
+## Architecture & Tech Stack
+
+| Category | Technology / Version |
+| :--- | :--- |
+| **Language** | Java 25 |
+| **Framework** | Spring Boot `4.1.2` |
+| **Cloud & Config** | Spring Cloud `2025.1.4` (Config Client, Vault Config) |
+| **Web & API** | Spring WebMVC, SpringDoc OpenAPI (`3.2.0`) |
+| **RPC** | Spring Boot gRPC Server & gRPC Client |
+| **Messaging** | Apache Kafka (`spring-boot-starter-kafka`) |
+| **Persistence** | PostgreSQL, Spring Data JDBC, Flyway (`flyway-database-postgresql`) |
+| **Security** | Spring Security, OAuth2 Resource Server |
+| **Utilities** | MapStruct (`1.6.3`), Lombok, `appointment-system-shared` (`1.0.0`) |
+| **Observability** | Spring Boot Actuator (Liveness & Readiness Probes) |
+| **Code Quality** | Maven Checkstyle (`3.6.0`), Spotless (`3.10.4` with Palantir Java Format `2.102.0`) |
+
+---
+
+## Prerequisites
+
+Before building and running the service locally, ensure you have the following installed and running:
+
+- **JDK 25**
+- **Maven 3.9+** (or Maven Wrapper `./mvnw`)
+- **PostgreSQL** instance
+- **Apache Kafka** broker
+- **Spring Cloud Config Server** running at `http://localhost:8888`
+- **HashiCorp Vault** running at `http://localhost:8200` (with KV secrets engine enabled at `secret/appointment-system/shared/dev`)
+- **Internal Maven Artifacts** available in your local or remote Maven repository:
+  - `co.appointment.shared:appointment-system-shared:1.0.0`
+  - `za.co:code-format:1.0.0` (used by Checkstyle during the `validate` phase)
+
+---
+
+## Pre-loaded Data for Testing
+
+To test scheduling an appointment, the **Branch Service** pre-loads the following provinces and cities into the database. An administrator only needs to create at least one branch within one of these locations before booking appointments:
+
 ```json
 [
-  [
-    {
-      "name": "Western Cape",
-      "cities": [
-        {
-          "name": "Cape Town"
-        },
-        {
-          "name": "Stellenbosch"
-        },
-        {
-          "name": "George"
-        },
-        {
-          "name": "Paarl"
-        }
-      ]
-    },
-    {
-      "name": "KwaZulu-Natal",
-      "cities": [
-        {
-          "name": "Durban"
-        },
-        {
-          "name": "Pietermaritzburg"
-        }
-      ]
-    },
-    {
-      "name": "Eastern Cape",
-      "cities": [
-        {
-          "name": "Bhisho"
-        },
-        {
-          "name": "Gqeberha"
-        },
-        {
-          "name": "East London"
-        }
-      ]
-    },
-    {
-      "name": "Free State",
-      "cities": [
-        {
-          "name": "Bloemfontein"
-        }
-      ]
-    },
-    {
-      "name": "Gauteng",
-      "cities": [
-        {
-          "name": "Johannesburg"
-        }
-      ]
-    },
-    {
-      "name": "Limpopo",
-      "cities": [
-        {
-          "name": "Polokwane"
-        }
-      ]
-    },
-    {
-      "name": "Mpumalanga",
-      "cities": [
-        {
-          "name": "Mbombela"
-        }
-      ]
-    },
-    {
-      "name": "Northern Cape",
-      "cities": [
-        {
-          "name": "Kimberley"
-        }
-      ]
-    },
-    {
-      "name": "North West",
-      "cities": [
-        {
-          "name": "Mahikeng"
-        }
-      ]
-    }
-  ]
+  {
+    "name": "Eastern Cape",
+    "cities": [
+      {
+        "name": "Bhisho"
+      },
+      {
+        "name": "Gqeberha"
+      },
+      {
+        "name": "East London"
+      }
+    ]
+  },
+  {
+    "name": "Free State",
+    "cities": [
+      {
+        "name": "Bloemfontein"
+      }
+    ]
+  },
+  {
+    "name": "Gauteng",
+    "cities": [
+      {
+        "name": "Johannesburg"
+      }
+    ]
+  },
+  {
+    "name": "KwaZulu-Natal",
+    "cities": [
+      {
+        "name": "Pietermaritzburg"
+      },
+      {
+        "name": "Durban"
+      }
+    ]
+  },
+  {
+    "name": "Limpopo",
+    "cities": [
+      {
+        "name": "Polokwane"
+      }
+    ]
+  },
+  {
+    "name": "Northern Cape",
+    "cities": [
+      {
+        "name": "Kimberley"
+      }
+    ]
+  },
+  {
+    "name": "North West",
+    "cities": [
+      {
+        "name": "Mahikeng"
+      }
+    ]
+  },
+  {
+    "name": "Western Cape",
+    "cities": [
+      {
+        "name": "Cape Town"
+      },
+      {
+        "name": "Stellenbosch"
+      },
+      {
+        "name": "George"
+      },
+      {
+        "name": "Paarl"
+      }
+    ]
+  },
+  {
+    "name": "Mpumalanga",
+    "cities": [
+      {
+        "name": "Mbombela"
+      }
+    ]
+  }
 ]
 ```
-## Existing public Docker Image
-- There is an already existing public image you can use without building the new one if you not making code changes:
-  - Image - ```docker.io/menelismthembu12/appointment-service```
-  - Tag - ```1.1.2```
-- The service allows config to be externalized using config-server.
+## Environment Variables
 
-Config
-```yaml
-infrastructure:
-  env: local
-  DB:
-    USERNAME: {db_user}
-    PASSWORD: ${secret.db_password}
+Before starting the server, configure the following required environment variables:
 
-spring:
+| Variable | Required | Example Value | Description |
+| :--- | :---: | :--- | :--- |
+| `SPRING_PROFILES_ACTIVE` | Yes | `default` | Active Spring profile(s) for the branch service. |
+| `SPRING_CLOUD_CONFIG_LABEL` | Yes | `dev` | Git branch/label used by Spring Cloud Config Server to load the configuration. |
+| `VAULT_TOKEN` | Yes | `hvs.xxxxxxxxxxxxxxxxxxxx` | Authentication token used to read secrets from HashiCorp Vault. |
 
-  cloud:
-    config:
-      enabled: false # If not running config server
+---
 
-  datasource:
-    url: jdbc:postgresql://localhost:5432/{appointment_db}
-    username: ${infrastructure.DB.USERNAME}
-    password: ${infrastructure.DB.PASSWORD}
+## Running the Application
 
-  kafka:
-    bootstrap-servers:
-      - localhost:9092
-      - .........
-    producer:
-      acks: -1
-      batch-size: 100
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-      compression-type: zstd
+The service runs on port **`9003`**.
 
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          jwk-set-uri: http://auth-service:9000/oauth2/jwks
-  
-  # Service intercommunication
-  grpc:
-    client:
-      channel:
-        auth-service:
-          target: "static://localhost:9090"
-        branch-service:
-          target: "static://localhost:9091"
+### Windows
+```shell
+SET SPRING_PROFILES_ACTIVE=default
+SET SPRING_CLOUD_CONFIG_LABEL=dev
+SET VAULT_TOKEN=hvs.xxxxxxxxxxxxxxxxxxxx
 
-springdoc:
-  api-docs:
-    path: /appointment-service/v3/api-docs
-  swagger-ui:
-    path: /appointment-service/swagger-ui.html
-    operations-sorter: method
-    doc-expansion: none
+mvn spring-boot:run
+```
 
-app:
-  open-api:
-    info:
-      title: Appointment Branch Service
-      description: Appointment Branch Service
-      version: 1.0.0
-  white-list:
-    - "/appointment-service/swagger-ui/**"
-    - "/appointment-service/v3/api-docs/**"
-  admin-routes:
-    - "/api/v1/appointment/admin/**"
-  kafka:
-    outgoing:
-      notification: ${infrastructure.env}-appointment-notifications
+### Linux / macOS
+```shell
+export SPRING_PROFILES_ACTIVE=default
+export SPRING_CLOUD_CONFIG_LABEL=dev
+export VAULT_TOKEN=hvs.xxxxxxxxxxxxxxxxxxxx
+mvn spring-boot:run
 ```

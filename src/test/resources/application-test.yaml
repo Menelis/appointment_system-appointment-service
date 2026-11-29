@@ -9,5 +9,8 @@ spring:
     config:
       enabled: false
 
+    vault:
+      enabled: false
+
   flyway:
     enabled: false
