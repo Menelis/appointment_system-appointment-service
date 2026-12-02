@@ -70,7 +70,7 @@ Before building and running the service locally, ensure you have the following i
 
 ## Pre-loaded Data for Testing
 
-To test scheduling an appointment, the **Branch Service** pre-loads the following provinces and cities into the database. An administrator only needs to create at least one branch within one of these locations before booking appointments:
+To test scheduling an appointment, the **Branch Service** pre-loads the following provinces, cities and branches into the database. An administrator can load other branches using the UI but loaded branches should be enough for testing:
 
 ```json
 [
@@ -78,13 +78,16 @@ To test scheduling an appointment, the **Branch Service** pre-loads the followin
     "name": "Eastern Cape",
     "cities": [
       {
-        "name": "Bhisho"
+        "name": "Bhisho",
+        "branches": []
       },
       {
-        "name": "Gqeberha"
+        "name": "Gqeberha",
+        "branches": []
       },
       {
-        "name": "East London"
+        "name": "East London",
+        "branches": []
       }
     ]
   },
@@ -92,7 +95,8 @@ To test scheduling an appointment, the **Branch Service** pre-loads the followin
     "name": "Free State",
     "cities": [
       {
-        "name": "Bloemfontein"
+        "name": "Bloemfontein",
+        "branches": []
       }
     ]
   },
@@ -100,7 +104,8 @@ To test scheduling an appointment, the **Branch Service** pre-loads the followin
     "name": "Gauteng",
     "cities": [
       {
-        "name": "Johannesburg"
+        "name": "Johannesburg",
+        "branches": []
       }
     ]
   },
@@ -108,10 +113,85 @@ To test scheduling an appointment, the **Branch Service** pre-loads the followin
     "name": "KwaZulu-Natal",
     "cities": [
       {
-        "name": "Pietermaritzburg"
+        "name": "Pietermaritzburg",
+        "branches": []
       },
       {
-        "name": "Durban"
+        "name": "Durban",
+        "branches": [
+          {
+            "name": "The Workshop 72",
+            "physicalAddress": {
+              "addressLine1": "Shop 78, The Workshop Shopping Centre",
+              "addressLine2": "Samora Machel St",
+              "suburb": "Durban Central",
+              "postalCode": "4001"
+            },
+            "email": "",
+            "faxNo": "",
+            "landLine": ""
+          },
+          {
+            "name": "West 448",
+            "physicalAddress": {
+              "addressLine1": "448 West St",
+              "addressLine2": "",
+              "suburb": "Durban Central",
+              "postalCode": "4001"
+            },
+            "email": "",
+            "faxNo": "",
+            "landLine": ""
+          },
+          {
+            "name": "Smith 407",
+            "physicalAddress": {
+              "addressLine1": "Shop 5, Salmon Grove Chambers",
+              "addressLine2": "Beach Grove",
+              "suburb": "Durban Central",
+              "postalCode": "4001"
+            },
+            "email": "",
+            "faxNo": "",
+            "landLine": ""
+          },
+          {
+            "name": "Aliwal",
+            "physicalAddress": {
+              "addressLine1": "Shop 2, Boland Bank House",
+              "addressLine2": "Samora Machel St",
+              "suburb": "Durban Central",
+              "postalCode": "4001"
+            },
+            "email": "",
+            "faxNo": "",
+            "landLine": ""
+          },
+          {
+            "name": "Salisbury House",
+            "physicalAddress": {
+              "addressLine1": "Shop 27, Salisbury House",
+              "addressLine2": "328 Anton Lembede St",
+              "suburb": "Durban Central",
+              "postalCode": "4001"
+            },
+            "email": "",
+            "faxNo": "",
+            "landLine": ""
+          },
+          {
+            "name": "The Wheel Centre",
+            "physicalAddress": {
+              "addressLine1": "Shop 18A, The Wheel Shopping Centre",
+              "addressLine2": "Anton Lembede St",
+              "suburb": "Durban Central",
+              "postalCode": "4001"
+            },
+            "email": "",
+            "faxNo": "",
+            "landLine": ""
+          }
+        ]
       }
     ]
   },
@@ -119,7 +199,8 @@ To test scheduling an appointment, the **Branch Service** pre-loads the followin
     "name": "Limpopo",
     "cities": [
       {
-        "name": "Polokwane"
+        "name": "Polokwane",
+        "branches": []
       }
     ]
   },
@@ -127,7 +208,8 @@ To test scheduling an appointment, the **Branch Service** pre-loads the followin
     "name": "Northern Cape",
     "cities": [
       {
-        "name": "Kimberley"
+        "name": "Kimberley",
+        "branches": []
       }
     ]
   },
@@ -135,7 +217,8 @@ To test scheduling an appointment, the **Branch Service** pre-loads the followin
     "name": "North West",
     "cities": [
       {
-        "name": "Mahikeng"
+        "name": "Mahikeng",
+        "branches": []
       }
     ]
   },
@@ -143,16 +226,117 @@ To test scheduling an appointment, the **Branch Service** pre-loads the followin
     "name": "Western Cape",
     "cities": [
       {
-        "name": "Cape Town"
+        "name": "Cape Town",
+        "branches": [
+          {
+            "name": "Woodstock",
+            "physicalAddress": {
+              "addressLine1": "172 Victoria Rd",
+              "addressLine2": "",
+              "suburb": "Woodstock",
+              "postalCode": "7915"
+            },
+            "email": "",
+            "faxNo": "",
+            "landLine": ""
+          },
+          {
+            "name": "Cape Town Riebeeck",
+            "physicalAddress": {
+              "addressLine1": "Riebeek St",
+              "addressLine2": "",
+              "suburb": "Cape Town City Centre",
+              "postalCode": "8000"
+            },
+            "email": "",
+            "faxNo": "",
+            "landLine": ""
+          },
+          {
+            "name": "Cape Town Constitution House",
+            "physicalAddress": {
+              "addressLine1": "Constitution House, 116 Adderley St",
+              "addressLine2": "",
+              "suburb": "Cape Town City Centre",
+              "postalCode": "8001"
+            },
+            "email": "",
+            "faxNo": "",
+            "landLine": ""
+          },
+          {
+            "name": "Cape Town Grand Central",
+            "physicalAddress": {
+              "addressLine1": "Shop 20, Grand Central",
+              "addressLine2": "Adderley St",
+              "suburb": "Foreshore",
+              "postalCode": "8001"
+            },
+            "email": "",
+            "faxNo": "",
+            "landLine": ""
+          },
+          {
+            "name": "Cape Town Golden Acre",
+            "physicalAddress": {
+              "addressLine1": "Shop S41, Golden Acre Shopping Centre",
+              "addressLine2": "Strand St",
+              "suburb": "Foreshore",
+              "postalCode": "8001"
+            },
+            "email": "",
+            "faxNo": "",
+            "landLine": ""
+          },
+          {
+            "name": "Cape Town Gardens Centre",
+            "physicalAddress": {
+              "addressLine1": "Shop 39A, Gardens Shopping Centre",
+              "addressLine2": "Mill St",
+              "suburb": "Gardens",
+              "postalCode": "8001"
+            },
+            "email": "",
+            "faxNo": "",
+            "landLine": ""
+          },
+          {
+            "name": "V&A Waterfront",
+            "physicalAddress": {
+              "addressLine1": "Victoria Wharf Shopping Centre",
+              "addressLine2": "Dock Rd",
+              "suburb": "V&A Waterfront",
+              "postalCode": "8001"
+            },
+            "email": "",
+            "faxNo": "",
+            "landLine": ""
+          },
+          {
+            "name": "Capitec Business Centre Cape Town",
+            "physicalAddress": {
+              "addressLine1": "Ground Floor, Roggebaai Place",
+              "addressLine2": "Jetty St",
+              "suburb": "Cape Town City Centre",
+              "postalCode": "8000"
+            },
+            "email": "",
+            "faxNo": "",
+            "landLine": ""
+          }
+        ]
       },
       {
-        "name": "Stellenbosch"
+        "name": "Stellenbosch",
+        "branches": []
       },
       {
-        "name": "George"
+        "name": "George",
+        "branches": []
       },
       {
-        "name": "Paarl"
+        "name": "Paarl",
+        "branches": []
       }
     ]
   },
@@ -160,41 +344,17 @@ To test scheduling an appointment, the **Branch Service** pre-loads the followin
     "name": "Mpumalanga",
     "cities": [
       {
-        "name": "Mbombela"
+        "name": "Mbombela",
+        "branches": []
       }
     ]
   }
 ]
 ```
-## Environment Variables
-
-Before starting the server, configure the following required environment variables:
-
-| Variable | Required | Example Value | Description |
-| :--- | :---: | :--- | :--- |
-| `SPRING_PROFILES_ACTIVE` | Yes | `default` | Active Spring profile(s) for the apopintment service. |
-| `SPRING_CLOUD_CONFIG_LABEL` | Yes | `dev` | Git branch/label used by Spring Cloud Config Server to load the configuration. |
-| `VAULT_TOKEN` | Yes | `hvs.xxxxxxxxxxxxxxxxxxxx` | Authentication token used to read secrets from HashiCorp Vault. |
-
----
 
 ## Running the Application
 
 The service runs on port **`9003`**.
-
-### Windows
 ```shell
-SET SPRING_PROFILES_ACTIVE=default
-SET SPRING_CLOUD_CONFIG_LABEL=dev
-SET VAULT_TOKEN=hvs.xxxxxxxxxxxxxxxxxxxx
-
-mvn spring-boot:run
-```
-
-### Linux / macOS
-```shell
-export SPRING_PROFILES_ACTIVE=default
-export SPRING_CLOUD_CONFIG_LABEL=dev
-export VAULT_TOKEN=hvs.xxxxxxxxxxxxxxxxxxxx
 mvn spring-boot:run
 ```
