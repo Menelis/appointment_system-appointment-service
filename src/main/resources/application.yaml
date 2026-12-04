@@ -13,9 +13,13 @@ spring:
   application:
     name: @project.artifactId@
 
+---
+spring:
   config:
+    activate:
+      on-profile: "!test & !integration & !local"
     import:
-      - optional:configserver:http://localhost:8888
+      - configserver:http://localhost:8888
       - vault://secret/appointment-system/shared/dev
 
   cloud:
