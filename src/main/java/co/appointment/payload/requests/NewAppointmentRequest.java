@@ -1,20 +1,22 @@
 package co.appointment.payload.requests;
 
+import co.appointment.shared.customAnnotations.ValidUuid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
-import java.util.UUID;
 import lombok.Data;
 
 @Data
 public class NewAppointmentRequest {
 
-    private UUID branchId;
+    @ValidUuid(message = "Invalid UUID format for Branch Id")
+    private String branchId;
 
     @NotNull(message = "Appointment Date cannot be empty")
     private LocalDate appointmentDate;
 
-    private UUID slotId;
+    @ValidUuid(message = "Invalid UUID format for slot Id")
+    private String slotId;
 
     @Size(max = 500, message = "Only 500 characters are allowed for appointment description")
     private String description;

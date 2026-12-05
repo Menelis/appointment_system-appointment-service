@@ -1,6 +1,9 @@
 package co.appointment.payload.requests;
 
-import java.util.UUID;
+import co.appointment.shared.customAnnotations.ValidUuid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -9,7 +12,16 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UpdateAppointmentStatusRequest {
-    private UUID id;
+    @ValidUuid(message = "Invalid UUID format for id")
+    private String id;
+
+    @NotNull
+    @NotEmpty
+    @NotBlank
     private String status;
+
+    @NotNull
+    @NotEmpty
+    @NotBlank
     private String reason;
 }

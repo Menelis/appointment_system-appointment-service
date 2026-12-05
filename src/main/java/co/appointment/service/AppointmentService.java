@@ -156,7 +156,7 @@ public class AppointmentService {
             final UpdateAppointmentRequest request, final UUID xCorrelationId) {
 
         AppointmentEntity appointment = appointmentRepository
-                .findById(request.getId())
+                .findById(UUID.fromString(request.getId()))
                 .orElseThrow(() -> new ServiceException(HttpStatus.NO_CONTENT));
 
         allowedToPerformAction(isOwner(appointment.getCustomerId()));
@@ -202,7 +202,7 @@ public class AppointmentService {
             final UpdateAppointmentStatusRequest request, final UUID xCorrelationId) {
 
         AppointmentEntity appointment = appointmentRepository
-                .findById(request.getId())
+                .findById(UUID.fromString(request.getId()))
                 .orElseThrow(() -> new ServiceException(HttpStatus.NO_CONTENT));
 
         allowedToPerformAction(Objects.equals(appointment.getCustomerId(), authenticationFacade.getUserId()));
