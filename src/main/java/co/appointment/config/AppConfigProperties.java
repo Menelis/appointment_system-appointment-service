@@ -1,5 +1,6 @@
 package co.appointment.config;
 
+import co.appointment.shared.dto.WebClient;
 import co.appointment.shared.model.OpenApiSettings;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -14,6 +15,7 @@ public class AppConfigProperties {
     private KafkaSettings kafka = new KafkaSettings();
     private String authoritiesClaimName = "roles";
     private String authoritiesClaimPrefix = "ROLE_";
+    private WebClient keycloakAdmin;
 
     @Data
     public static class KafkaSettings {

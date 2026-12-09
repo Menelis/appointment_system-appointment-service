@@ -3,11 +3,13 @@ package co.appointment.service.impl;
 import co.appointment.shared.constant.TokenConstants;
 import co.appointment.shared.security.AuthenticationFacade;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtClaimNames;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
 
@@ -26,7 +28,7 @@ public class AuthenticationFacadeImpl implements AuthenticationFacade {
         }
         JwtAuthenticationToken jwtAuthenticationToken = (JwtAuthenticationToken) authentication;
         Jwt jwt = jwtAuthenticationToken.getToken();
-        return UUID.fromString(jwt.getClaim(TokenConstants.USER_ID));
+        return UUID.fromString(Objects.requireNonNull(jwt.getClaim(JwtClaimNames.SUB)));
     }
 
     @Override
