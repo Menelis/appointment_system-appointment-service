@@ -1,5 +1,6 @@
 package co.appointment.persistence;
 
+import co.appointment.shared.enums.AppointmentStatus;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -41,6 +42,7 @@ public class AppointmentEntity {
     private UUID slotId;
     private String description;
     private String referenceNo;
-    private String status;
+
+    private AppointmentStatus status;
     private String cancellationReason;
 }

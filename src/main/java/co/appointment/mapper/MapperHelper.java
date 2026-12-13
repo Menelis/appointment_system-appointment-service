@@ -1,10 +1,13 @@
 package co.appointment.mapper;
 
+import static co.appointment.shared.util.SharedObjectUtils.mapFromKeyCloakUserInfo;
+
 import co.appointment.dto.SlotDTO;
 import co.appointment.persistence.SlotRepository;
+import co.appointment.service.KeycloakAdminService;
 import co.appointment.shared.record.BranchSummary;
+import co.appointment.shared.record.KeycloakUserSummary;
 import co.appointment.shared.record.UserSummary;
-import co.appointment.shared.service.grcp.GrpcAuthClient;
 import co.appointment.shared.service.grcp.GrpcBranchClient;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -16,8 +19,8 @@ import org.springframework.stereotype.Component;
 public class MapperHelper {
 
     private final SlotRepository slotRepository;
-    private final GrpcAuthClient grpcAuthClient;
     private final GrpcBranchClient grpcBranchClient;
+    private final KeycloakAdminService keycloakAdminService;
 
     @Named("mapSlot")
     public SlotDTO mapSlot(final UUID id) {
@@ -39,6 +42,7 @@ public class MapperHelper {
         if (id == null) {
             return null;
         }
+
         return grpcBranchClient.getBranchById(id);
     }
 
@@ -47,6 +51,10 @@ public class MapperHelper {
         if (id == null) {
             return null;
         }
-        return grpcAuthClient.getUserById(id);
+        KeycloakUserSummary keycloakUserSummary = keycloakAdminService.getUserInfo(id.toString());
+        if (keycloakUserSummary == null) {
+            return null;
+        }
+        return mapFromKeyCloakUserInfo(keycloakUserSummary);
     }
 }
