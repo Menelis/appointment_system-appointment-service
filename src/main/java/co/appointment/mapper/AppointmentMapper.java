@@ -19,11 +19,11 @@ public interface AppointmentMapper {
     @Mapping(target = "slot", source = "slotId", qualifiedByName = "mapSlot")
     AppointmentDTO toDTO(AppointmentEntity appointment);
 
-    AppointmentEntity toEntity(NewAppointmentRequest request);
+    AppointmentEntity mapToEntity(NewAppointmentRequest request);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "version", ignore = true)
-    void toEntity(UpdateAppointmentRequest request, @MappingTarget AppointmentEntity appointment);
+    void mapToEntity(UpdateAppointmentRequest request, @MappingTarget AppointmentEntity appointment);
 }

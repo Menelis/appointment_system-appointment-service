@@ -3,7 +3,6 @@ package co.appointment.config;
 import co.appointment.shared.constant.RoleConstants;
 import co.appointment.shared.constant.TokenConstants;
 import co.appointment.shared.dto.ResourceServerProperties;
-import co.appointment.shared.util.SharedJwtUtils;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;

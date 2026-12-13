@@ -86,11 +86,6 @@ public class AppointmentService {
         return Optional.of(appointmentMapper.toDTO(optionalAppointment.get()));
     }
 
-    public boolean activeCustomerAppointmentExists(final NewAppointmentRequest newAppointmentRequest) {
-        return appointmentRepository.activeCustomerAppointmentExists(
-                authenticationFacade.getUserId(), newAppointmentRequest.getAppointmentDate(), CANCELLED.name());
-    }
-
     public Optional<ServiceResponseDto> createAppointment(
             final NewAppointmentRequest request, final UUID xCorrelationId) {
         boolean activeCustomerAppointmentExists = activeCustomerAppointmentExists(request);
@@ -106,8 +101,8 @@ public class AppointmentService {
                             .build());
         }
         final String referenceNo = UUID.randomUUID().toString();
-        AppointmentEntity appointment = appointmentMapper.toEntity(request);
-        appointment.setStatus(PENDING_CONFIRMATION.name());
+        AppointmentEntity appointment = appointmentMapper.mapToEntity(request);
+        appointment.setStatus(PENDING_CONFIRMATION);
         appointment.setCustomerId(authenticationFacade.getUserId());
         appointment.setReferenceNo(referenceNo);
 
@@ -132,26 +127,6 @@ public class AppointmentService {
                 .build());
     }
 
-    void publishEvent(
-            final DomainEventMessage<AppointmentEvent> domainEventMessage, final Map<String, Object> headers) {
-        kafkaProducerService.publish(
-                configProperties.getKafka().getTopic().getOutgoing().getNotification(), domainEventMessage, headers);
-    }
-
-    private DomainEventMessage<AppointmentEvent> getDomainEventMessage(
-            final AppointmentEvent appointmentEvent, final UUID xCorrelationId, final AppointmentStatus status) {
-        final String eventType = switch (status) {
-            case PENDING_CONFIRMATION -> BOOKING_PENDING_CONFIRMATION_EVENT;
-            case CONFIRMED -> BOOKING_CONFIRMED_EVENT;
-            default -> BOOKING_CANCELLED_EVENT;
-        };
-        return DomainEventMessage.<AppointmentEvent>builder()
-                .event(appointmentEvent)
-                .correlationId(xCorrelationId.toString())
-                .eventType(eventType)
-                .build();
-    }
-
     public Optional<ServiceResponseDto> updateAppointment(
             final UpdateAppointmentRequest request, final UUID xCorrelationId) {
 
@@ -160,14 +135,16 @@ public class AppointmentService {
                 .orElseThrow(() -> new ServiceException(HttpStatus.NO_CONTENT));
 
         allowedToPerformAction(isOwner(appointment.getCustomerId()));
+        validateStatus(request.getStatus());
+        validateReason(request.getStatus(), request.getReason());
 
         boolean statusChanged = appointmentStatusChanged(appointment.getStatus(), request.getStatus());
 
         AppointmentStatus status = getStatus(request.getStatus(), appointment.getStatus());
-        appointmentMapper.toEntity(request, appointment);
+        appointmentMapper.mapToEntity(request, appointment);
 
         appointment.setUpdatedBy(authenticationFacade.getUserId());
-        appointment.setStatus(status.name());
+        appointment.setStatus(status);
         appointmentRepository.save(appointment);
 
         if (statusChanged) {
@@ -187,17 +164,6 @@ public class AppointmentService {
                 .build());
     }
 
-    private AppointmentStatus getStatus(final String requestStatus, final String dbObjectStatus) {
-        if (StringUtils.hasText(requestStatus)) {
-            return AppointmentStatus.valueOf(requestStatus);
-        }
-        return AppointmentStatus.valueOf(dbObjectStatus);
-    }
-
-    private boolean appointmentStatusChanged(final String oldStatus, final String newStatus) {
-        return !oldStatus.equalsIgnoreCase(newStatus);
-    }
-
     public Optional<ServiceResponseDto> updateAppointmentStatus(
             final UpdateAppointmentStatusRequest request, final UUID xCorrelationId) {
 
@@ -206,11 +172,13 @@ public class AppointmentService {
                 .orElseThrow(() -> new ServiceException(HttpStatus.NO_CONTENT));
 
         allowedToPerformAction(Objects.equals(appointment.getCustomerId(), authenticationFacade.getUserId()));
+        validateStatus(request.getStatus());
+        validateReason(request.getStatus(), request.getReason());
 
         boolean statusChanged = appointmentStatusChanged(appointment.getStatus(), request.getStatus());
         AppointmentStatus status = AppointmentStatus.valueOf(request.getStatus());
         appointment.setUpdatedBy(authenticationFacade.getUserId());
-        appointment.setStatus(status.name());
+        appointment.setStatus(status);
         appointment.setCancellationReason(request.getReason());
         appointmentRepository.save(appointment);
 
@@ -231,6 +199,22 @@ public class AppointmentService {
                 .build());
     }
 
+    public boolean activeCustomerAppointmentExists(final NewAppointmentRequest newAppointmentRequest) {
+        return appointmentRepository.activeCustomerAppointmentExists(
+                authenticationFacade.getUserId(), newAppointmentRequest.getAppointmentDate(), CANCELLED.name());
+    }
+
+    private AppointmentStatus getStatus(final String requestStatus, final AppointmentStatus dbObjectStatus) {
+        if (requestStatus != null) {
+            return AppointmentStatus.valueOf(requestStatus);
+        }
+        return dbObjectStatus;
+    }
+
+    private boolean appointmentStatusChanged(final AppointmentStatus oldStatus, final String newStatus) {
+        return oldStatus != AppointmentStatus.valueOf(newStatus);
+    }
+
     private boolean isOwner(final UUID userId) {
 
         UUID loggedInUserId = authenticationFacade.getUserId();
@@ -249,6 +233,51 @@ public class AppointmentService {
         boolean hasRequiredRole = loggedInUserRoles.stream().anyMatch(APPOINTMENT_MANAGEMENT_ROLES::contains);
         if (!hasRequiredRole) {
             throw new ServiceException(HttpStatus.FORBIDDEN);
+        }
+    }
+
+    void publishEvent(
+            final DomainEventMessage<AppointmentEvent> domainEventMessage, final Map<String, Object> headers) {
+        kafkaProducerService.publish(
+                configProperties.getKafka().getTopic().getOutgoing().getNotification(), domainEventMessage, headers);
+    }
+
+    private DomainEventMessage<AppointmentEvent> getDomainEventMessage(
+            final AppointmentEvent appointmentEvent, final UUID xCorrelationId, final AppointmentStatus status) {
+        final String eventType = switch (status) {
+            case PENDING_CONFIRMATION -> BOOKING_PENDING_CONFIRMATION_EVENT;
+            case CONFIRMED -> BOOKING_CONFIRMED_EVENT;
+            default -> BOOKING_CANCELLED_EVENT;
+        };
+        return DomainEventMessage.<AppointmentEvent>builder()
+                .event(appointmentEvent)
+                .correlationId(xCorrelationId.toString())
+                .eventType(eventType)
+                .build();
+    }
+
+    void validateReason(final String status, final String reason) {
+        if (AppointmentStatus.valueOf(status) == CANCELLED && !StringUtils.hasText(reason)) {
+            throw new ServiceException(
+                    HttpStatus.BAD_REQUEST,
+                    ServiceResponseDto.builder()
+                            .success(false)
+                            .responseMessage("Reason is required when cancelling an appointment.")
+                            .build());
+        }
+    }
+
+    void validateStatus(final String status) {
+        if (AppointmentStatus.valueOf(status) == AppointmentStatus.CONFIRMED
+                && !authenticationFacade.hasRole(RoleConstants.ADMIN_ROLE)
+                && !authenticationFacade.hasRole(RoleConstants.TELLER_ROLE)) {
+            throw new ServiceException(
+                    HttpStatus.FORBIDDEN,
+                    ServiceResponseDto.builder()
+                            .success(false)
+                            .responseMessage("Only %s or %s roles can set status to CONFIRMED"
+                                    .formatted(RoleConstants.ADMIN_ROLE, RoleConstants.TELLER_ROLE))
+                            .build());
         }
     }
 }
