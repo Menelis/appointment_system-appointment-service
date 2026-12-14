@@ -2,13 +2,13 @@ package co.appointment.mapper;
 
 import static co.appointment.shared.util.SharedObjectUtils.mapFromKeyCloakUserInfo;
 
+import co.appointment.cache.CacheStore;
 import co.appointment.dto.SlotDTO;
-import co.appointment.persistence.SlotRepository;
+import co.appointment.persistence.SlotEntity;
 import co.appointment.service.KeycloakAdminService;
 import co.appointment.shared.record.BranchSummary;
 import co.appointment.shared.record.KeycloakUserSummary;
 import co.appointment.shared.record.UserSummary;
-import co.appointment.shared.service.grcp.GrpcBranchClient;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.mapstruct.Named;
@@ -18,8 +18,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class MapperHelper {
 
-    private final SlotRepository slotRepository;
-    private final GrpcBranchClient grpcBranchClient;
+    private final CacheStore cacheStore;
     private final KeycloakAdminService keycloakAdminService;
 
     @Named("mapSlot")
@@ -27,14 +26,16 @@ public class MapperHelper {
         if (id == null) {
             return null;
         }
-        return slotRepository
-                .findById(id)
-                .map(slot -> SlotDTO.builder()
-                        .id(slot.getId())
-                        .slotStart(slot.getSlotStart())
-                        .slotEnd(slot.getSlotEnd())
-                        .build())
-                .orElse(null);
+        SlotEntity slot = cacheStore.getSlotById(id);
+        if (slot == null) {
+            return null;
+        }
+
+        return SlotDTO.builder()
+                .id(slot.getId())
+                .slotStart(slot.getSlotStart())
+                .slotEnd(slot.getSlotEnd())
+                .build();
     }
 
     @Named("mapBranchSummary")
@@ -43,7 +44,7 @@ public class MapperHelper {
             return null;
         }
 
-        return grpcBranchClient.getBranchById(id);
+        return cacheStore.getBranchById(id);
     }
 
     @Named("mapUserSummary")
@@ -55,6 +56,7 @@ public class MapperHelper {
         if (keycloakUserSummary == null) {
             return null;
         }
+
         return mapFromKeyCloakUserInfo(keycloakUserSummary);
     }
 }

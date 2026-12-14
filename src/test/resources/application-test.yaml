@@ -15,3 +15,10 @@ spring:
 
   flyway:
     enabled: false
+
+app:
+  caches:
+    -
+      cache-name: slots
+    -
+      cache-name: branches

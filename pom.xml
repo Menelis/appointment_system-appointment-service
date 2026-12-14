@@ -20,6 +20,7 @@
         <springdoc-openapi-starter-webmvc-ui.version>3.2.0</springdoc-openapi-starter-webmvc-ui.version>
         <mapstruct.version>1.6.3</mapstruct.version>
         <aws-msk-iam-auth.version>2.4.0</aws-msk-iam-auth.version>
+        <caffeine.version>3.3.1</caffeine.version>
     </properties>
     <dependencyManagement>
         <dependencies>
@@ -84,6 +85,16 @@
             <artifactId>aws-msk-iam-auth</artifactId>
             <version>${aws-msk-iam-auth.version}</version>
         </dependency>
+        <!--Caching-->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-cache</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+            <version>${caffeine.version}</version>
+        </dependency>
         <!--Custom Shared Library-->
         <dependency>
             <groupId>co.appointment.shared</groupId>
@@ -104,6 +115,7 @@
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
+
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
