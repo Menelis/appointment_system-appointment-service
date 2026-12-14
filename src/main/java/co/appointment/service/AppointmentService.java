@@ -6,6 +6,7 @@ import static co.appointment.shared.constant.EventTypeConstants.BOOKING_PENDING_
 import static co.appointment.shared.enums.AppointmentStatus.CANCELLED;
 import static co.appointment.shared.enums.AppointmentStatus.PENDING_CONFIRMATION;
 
+import co.appointment.cache.CacheStore;
 import co.appointment.config.AppConfigProperties;
 import co.appointment.dto.AppointmentDTO;
 import co.appointment.kafka.KafkaProducerService;
@@ -15,6 +16,7 @@ import co.appointment.payload.requests.UpdateAppointmentRequest;
 import co.appointment.payload.requests.UpdateAppointmentStatusRequest;
 import co.appointment.persistence.AppointmentEntity;
 import co.appointment.persistence.AppointmentRepository;
+import co.appointment.persistence.SlotEntity;
 import co.appointment.shared.constant.RoleConstants;
 import co.appointment.shared.constant.TokenConstants;
 import co.appointment.shared.dto.ServiceResponseDto;
@@ -22,6 +24,7 @@ import co.appointment.shared.enums.AppointmentStatus;
 import co.appointment.shared.event.AppointmentEvent;
 import co.appointment.shared.event.DomainEventMessage;
 import co.appointment.shared.exception.ServiceException;
+import co.appointment.shared.record.BranchSummary;
 import co.appointment.shared.security.AuthenticationFacade;
 import co.appointment.shared.util.SharedObjectUtils;
 import java.util.List;
@@ -49,6 +52,9 @@ public class AppointmentService {
     private final AuthenticationFacade authenticationFacade;
     private final AppConfigProperties configProperties;
     private final KafkaProducerService kafkaProducerService;
+
+    // Cache store to check if lookup ids exists
+    private final CacheStore cacheStore;
 
     private static final Set<String> APPOINTMENT_MANAGEMENT_ROLES =
             Set.of(RoleConstants.ADMIN_ROLE, RoleConstants.TELLER_ROLE);
@@ -88,6 +94,10 @@ public class AppointmentService {
 
     public Optional<ServiceResponseDto> createAppointment(
             final NewAppointmentRequest request, final UUID xCorrelationId) {
+
+        validateBranchId(UUID.fromString(request.getBranchId()));
+        validateSlotId(request.getSlotId());
+
         boolean activeCustomerAppointmentExists = activeCustomerAppointmentExists(request);
         if (activeCustomerAppointmentExists) {
             throw new ServiceException(
@@ -277,6 +287,36 @@ public class AppointmentService {
                             .success(false)
                             .responseMessage("Only %s or %s roles can set status to CONFIRMED"
                                     .formatted(RoleConstants.ADMIN_ROLE, RoleConstants.TELLER_ROLE))
+                            .build());
+        }
+    }
+
+    void validateSlotId(final String slotId) {
+        if (!StringUtils.hasText(slotId)) {
+            return;
+        }
+        SlotEntity slotEntity = cacheStore.getSlotById(UUID.fromString(slotId));
+        if (slotEntity == null) {
+            throw new ServiceException(
+                    HttpStatus.BAD_REQUEST,
+                    ServiceResponseDto.builder()
+                            .success(false)
+                            .responseMessage("Slot Id=[%s] does not belong to existing slots.".formatted(slotId))
+                            .build());
+        }
+    }
+
+    void validateBranchId(final UUID branchId) {
+        BranchSummary branchSummary = cacheStore.getBranchById(branchId);
+        if (log.isTraceEnabled()) {
+            log.trace("branchSummary=[{}]", branchSummary);
+        }
+        if (branchSummary == null) {
+            throw new ServiceException(
+                    HttpStatus.BAD_REQUEST,
+                    ServiceResponseDto.builder()
+                            .success(false)
+                            .responseMessage("Branch Id=[%s] does not belong to existing branches.".formatted(branchId))
                             .build());
         }
     }

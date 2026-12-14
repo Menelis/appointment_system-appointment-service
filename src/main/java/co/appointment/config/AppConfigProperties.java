@@ -2,7 +2,9 @@ package co.appointment.config;
 
 import co.appointment.shared.dto.ResourceServerProperties;
 import co.appointment.shared.dto.WebClient;
+import co.appointment.shared.model.CacheSettings;
 import co.appointment.shared.model.OpenApiSettings;
+import java.util.List;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -16,6 +18,7 @@ public class AppConfigProperties {
     private KafkaSettings kafka = new KafkaSettings();
     private WebClient keycloakAdmin;
     private ResourceServerProperties resourceServer;
+    private List<CacheSettings> caches;
 
     @Data
     public static class KafkaSettings {
